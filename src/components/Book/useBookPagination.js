@@ -3,6 +3,7 @@ import { collectContentStyles } from '../../utils/collectContentStyles';
 import { PAGE_PAD, paginateContent } from './Pagination/paginate';
 
 const paginationCache = new Map();
+const htmlCache = new Map();
 
 function snapshotContent(source) {
   const content = document.createDocumentFragment();
@@ -52,15 +53,22 @@ export function useBookPagination({
   onError,
 }) {
   const requestIdRef = useRef(0);
-  const [pages, setPages] = useState(null);
-  const [pagesContentKey, setPagesContentKey] = useState(null);
+  const initialKey = `${contentKey}:${pageWidth}x${pageHeight}`;
+  const initialHtml = htmlCache.get(initialKey) ?? null;
+  const [pages, setPages] = useState(initialHtml);
+  const [pagesContentKey, setPagesContentKey] = useState(
+    initialHtml ? contentKey : null
+  );
   const [mountKey, setMountKey] = useState(0);
+  const resolvedKeyRef = useRef(initialHtml ? initialKey : null);
 
   const paginate = useCallback(async () => {
     const source = sourceRef.current;
     if (!source || !pageWidth || !pageHeight) return;
 
     const key = `${contentKey}:${pageWidth}x${pageHeight}`;
+    if (resolvedKeyRef.current === key) return;
+
     const requestId = requestIdRef.current + 1;
     requestIdRef.current = requestId;
 
@@ -84,6 +92,14 @@ export function useBookPagination({
 
       const pageHtml = await paginationCache.get(key);
       if (requestId !== requestIdRef.current) return;
+
+      resolvedKeyRef.current = key;
+      htmlCache.set(key, pageHtml);
+      for (const cacheKey of htmlCache.keys()) {
+        if (!cacheKey.startsWith(`${contentKey}:`)) {
+          htmlCache.delete(cacheKey);
+        }
+      }
 
       setPages(pageHtml);
       setPagesContentKey(contentKey);

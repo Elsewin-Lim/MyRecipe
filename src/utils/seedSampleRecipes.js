@@ -20,7 +20,9 @@ function markSeeded() {
   }
 }
 
-export async function seedSampleRecipes() {
+let seedPromise;
+
+async function runSeed() {
   if (hasSeeded()) return 0;
 
   try {
@@ -40,4 +42,9 @@ export async function seedSampleRecipes() {
     console.error('Could not seed sample recipes:', error);
     return 0;
   }
+}
+
+export function seedSampleRecipes() {
+  seedPromise ??= runSeed();
+  return seedPromise;
 }

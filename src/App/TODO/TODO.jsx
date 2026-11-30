@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { getAllRecipes } from '../../data/recipeDatabase';
+import { loadRecipes } from '../../data/loadRecipes';
 import {
   clearCookingSession,
   getCookingSession,
@@ -297,7 +297,7 @@ export default function TODO() {
   useEffect(() => {
     let active = true;
 
-    getAllRecipes()
+    loadRecipes()
       .then((storedRecipes) => {
         if (active) setRecipes(storedRecipes);
       })

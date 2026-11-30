@@ -5,10 +5,10 @@ import CategoryFilter from '../../components/CategoryFilter/CategoryFilter';
 import IngredientFilter from '../../components/IngredientFilter/IngredientFilter';
 import RecipeForm from '../../components/RecipeForm/RecipeForm';
 import {
-  getAllRecipes,
   saveRecipe,
   deleteRecipe as deleteRecipeFromDB,
 } from '../../data/recipeDatabase';
+import { loadRecipes } from '../../data/loadRecipes';
 import { ingredientLibrary } from '../../data/recipe';
 import {
   clearEditingRecipeId,
@@ -42,9 +42,9 @@ function Edit() {
 
   // Load recipes from IndexedDB
   useEffect(() => {
-    const loadRecipes = async () => {
+    const init = async () => {
       try {
-        const savedRecipes = await getAllRecipes();
+        const savedRecipes = await loadRecipes();
         setRecipes(savedRecipes);
 
         const editingId = readEditingRecipeId();
@@ -64,7 +64,7 @@ function Edit() {
       }
     };
 
-    loadRecipes();
+    init();
   }, []);
 
   // Add recipe
