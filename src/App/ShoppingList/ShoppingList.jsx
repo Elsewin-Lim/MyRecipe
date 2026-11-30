@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ingredientLibrary } from '../../data/recipe';
 import { INGREDIENT_OPTIONS, UNIT_OPTIONS } from '../../data/ingredientOptions';
 import ComboBox from '../../components/ComboBox/ComboBox';
-import { useRecipe } from '../../context/recipeContext';
+import { useShoppingList } from '../../context/shoppingListContext';
 import { useStore } from '../../context/useStore';
 import './ShoppingList.css';
 
@@ -15,7 +15,7 @@ function ShoppingList() {
     updateQuantity,
     clearBought,
     clearAll,
-  } = useRecipe();
+  } = useShoppingList();
   const { showToast } = useStore();
 
   const [selectedIngredient, setSelectedIngredient] = useState('');

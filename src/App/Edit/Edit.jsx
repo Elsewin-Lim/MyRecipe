@@ -4,17 +4,13 @@ import SearchBar from '../../components/SearchBar/SearchBar';
 import CategoryFilter from '../../components/CategoryFilter/CategoryFilter';
 import IngredientFilter from '../../components/IngredientFilter/IngredientFilter';
 import RecipeForm from '../../components/RecipeForm/RecipeForm';
-import {
-  saveRecipe,
-  deleteRecipe as deleteRecipeFromDB,
-} from '../../data/recipeDatabase';
-import { loadRecipes } from '../../data/loadRecipes';
 import { ingredientLibrary } from '../../data/recipe';
 import {
   clearEditingRecipeId,
   readEditingRecipeId,
   writeEditingRecipeId,
 } from '../../data/editingSession';
+import { useRecipes } from '../../context/recipesContext';
 import { useStore } from '../../context/useStore';
 import './Edit.css';
 
@@ -32,138 +28,116 @@ function ingredientKey(item) {
 }
 
 function Edit() {
-  const [recipes, setRecipes] = useState([]);
+  const {
+    recipes,
+    loading,
+    addRecipe: addRecipeToDatabase,
+    updateRecipe: updateRecipeInDatabase,
+    deleteRecipe: deleteRecipeFromDatabase,
+  } = useRecipes();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedIngredient, setSelectedIngredient] = useState('All');
-  const [editingRecipe, setEditingRecipe] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [editingRecipeId, setEditingRecipeId] = useState(() =>
+    readEditingRecipeId()
+  );
   const { showToast } = useStore();
 
-  // Load recipes from IndexedDB
+  const editingRecipe = editingRecipeId
+    ? (recipes.find((recipe) => String(recipe.id) === editingRecipeId) ?? null)
+    : null;
+
+  // Drop a stale editing session once recipes have loaded.
   useEffect(() => {
-    const init = async () => {
-      try {
-        const savedRecipes = await loadRecipes();
-        setRecipes(savedRecipes);
+    if (loading || !editingRecipeId) return;
 
-        const editingId = readEditingRecipeId();
-        const editingRecipe = editingId
-          ? savedRecipes.find((recipe) => String(recipe.id) === editingId)
-          : null;
+    const exists = recipes.some(
+      (recipe) => String(recipe.id) === editingRecipeId
+    );
 
-        if (editingRecipe) {
-          setEditingRecipe(editingRecipe);
-        } else if (editingId) {
-          clearEditingRecipeId();
-        }
-      } catch (error) {
-        console.error('Error loading recipes:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    init();
-  }, []);
+    if (!exists) clearEditingRecipeId();
+  }, [loading, recipes, editingRecipeId]);
 
   // Add recipe
   const addRecipe = async (newRecipe) => {
-    try {
-      const recipe = {
-        ...newRecipe,
-        id: newRecipe.id ?? crypto.randomUUID(),
-      };
+    const saved = await addRecipeToDatabase(newRecipe);
 
-      await saveRecipe(recipe);
-      setRecipes((prev) => [...prev, recipe]);
-      showToast(`"${recipe.title ?? recipe.name ?? 'Recipe'}" added`, {
-        id: 'recipe-add',
-        type: 'success',
-      });
-
-      return true;
-    } catch (error) {
-      console.error('Error adding recipe:', error);
+    if (!saved) {
       showToast('Could not add recipe', {
         id: 'recipe-add-error',
         type: 'error',
       });
-
       return false;
     }
+
+    showToast(`"${saved.title ?? saved.name ?? 'Recipe'}" added`, {
+      id: 'recipe-add',
+      type: 'success',
+    });
+
+    return true;
   };
 
   // Delete recipe
   const handleDeleteRecipe = async (id) => {
-    const deletedRecipe = recipes.find((recipe) => recipe.id === id);
+    const deletedRecipe = recipes.find(
+      (recipe) => String(recipe.id) === String(id)
+    );
 
-    try {
-      await deleteRecipeFromDB(id);
-      setRecipes((prev) => prev.filter((recipe) => recipe.id !== id));
+    const deleted = await deleteRecipeFromDatabase(id);
 
-      if (editingRecipe && String(editingRecipe.id) === String(id)) {
-        setEditingRecipe(null);
-        clearEditingRecipeId();
-      }
-
-      showToast(
-        deletedRecipe
-          ? `"${deletedRecipe.title ?? deletedRecipe.name ?? 'Recipe'}" deleted`
-          : 'Recipe deleted',
-        { id: 'recipe-delete', type: 'success' }
-      );
-    } catch (error) {
-      console.error('Error deleting recipe:', error);
+    if (!deleted) {
       showToast('Could not delete recipe', {
         id: 'recipe-delete-error',
         type: 'error',
       });
+      return;
     }
+
+    if (editingRecipeId && String(editingRecipeId) === String(id)) {
+      setEditingRecipeId(null);
+      clearEditingRecipeId();
+    }
+
+    showToast(
+      deletedRecipe
+        ? `"${deletedRecipe.title ?? deletedRecipe.name ?? 'Recipe'}" deleted`
+        : 'Recipe deleted',
+      { id: 'recipe-delete', type: 'success' }
+    );
   };
 
   // Select recipe for editing
   const editRecipe = (recipe) => {
-    setEditingRecipe(recipe);
+    setEditingRecipeId(String(recipe.id));
     writeEditingRecipeId(recipe.id);
   };
 
   const cancelEdit = () => {
-    setEditingRecipe(null);
+    setEditingRecipeId(null);
     clearEditingRecipeId();
   };
 
   // Update recipe
   const updateRecipe = async (updatedRecipe) => {
-    try {
-      await saveRecipe(updatedRecipe);
+    const saved = await updateRecipeInDatabase(updatedRecipe);
 
-      setRecipes((prev) =>
-        prev.map((recipe) =>
-          recipe.id === updatedRecipe.id ? updatedRecipe : recipe
-        )
-      );
-
-      setEditingRecipe(null);
-      clearEditingRecipeId();
-      showToast(
-        `"${updatedRecipe.title ?? updatedRecipe.name ?? 'Recipe'}" updated`,
-        {
-          id: 'recipe-update',
-          type: 'success',
-        }
-      );
-
-      return true;
-    } catch (error) {
-      console.error('Error updating recipe:', error);
+    if (!saved) {
       showToast('Could not update recipe', {
         id: 'recipe-update-error',
         type: 'error',
       });
-
       return false;
     }
+
+    setEditingRecipeId(null);
+    clearEditingRecipeId();
+    showToast(`"${saved.title ?? saved.name ?? 'Recipe'}" updated`, {
+      id: 'recipe-update',
+      type: 'success',
+    });
+
+    return true;
   };
 
   const seenIngredients = new Set();
