@@ -18,3 +18,9 @@
     width: min(90%, 70svh);
   }
 }
+
+.book-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 7 / 5;
+}
