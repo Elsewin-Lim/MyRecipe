@@ -3,10 +3,17 @@ import './Book.css';
 import './Pages/Page.css';
 import FrontCover from './Covers/FrontCover';
 import BackCover from './Covers/BackCover';
-import { useCallback, useEffect, useId, useMemo, useRef } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useStore } from '../../context/useStore';
 import BookPage from './Pagination/BookPage';
-import BookPagePlaceholder from './Pagination/BookPagePlaceholder';
+import BookLoading from './BookLoading';
 import { useBookPagination } from './useBookPagination';
 import {
   DEFAULT_BOOK_PAGE_KEY,
@@ -35,6 +42,7 @@ function Book({
   const book = useRef(null);
   const sourceRef = useRef(null);
   const stageRef = useRef(null);
+  const [readyKey, setReadyKey] = useState(null);
   const { setValue, showToast } = useStore();
 
   useEffect(() => {
@@ -105,9 +113,12 @@ function Book({
   const handleInit = useCallback(
     (event) => {
       onInit?.(event);
-      requestAnimationFrame(syncScale);
+      requestAnimationFrame(() => {
+        syncScale();
+        setReadyKey(mountKey);
+      });
     },
-    [onInit, syncScale]
+    [onInit, syncScale, mountKey]
   );
 
   const handleOrientation = useCallback(
@@ -135,12 +146,9 @@ function Book({
   }, [syncScale]);
 
   const flipbookChildren = useMemo(() => {
-    const body =
-      pages === null
-        ? [<BookPagePlaceholder key="placeholder" index={0} />]
-        : pages.map((html, index) => (
-            <BookPage key={`page-${index}`} index={index} html={html} />
-          ));
+    const body = (pages ?? []).map((html, index) => (
+      <BookPage key={`page-${index}`} index={index} html={html} />
+    ));
 
     return [
       <FrontCover key="front-cover" />,
@@ -148,6 +156,9 @@ function Book({
       <BackCover key="back-cover" />,
     ];
   }, [pages]);
+
+  const isReady = pages !== null && readyKey === mountKey;
+  const showPoster = pages === null || readyKey === null;
 
   return (
     <>
@@ -157,30 +168,35 @@ function Book({
 
       <div
         ref={stageRef}
-        className="book-stage"
+        className={`book-stage${isReady ? ' is-ready' : ''}`}
         style={{
           '--book-page-width': `${width}px`,
           '--book-page-height': `${height}px`,
         }}
+        aria-busy={!isReady}
       >
-        <HTMLFlipBook
-          {...flipProps}
-          key={mountKey}
-          className={className}
-          width={width}
-          height={height}
-          showCover={true}
-          size="stretch"
-          startPage={startPage}
-          disableFlipByClick={true}
-          showPageCorners={false}
-          onInit={handleInit}
-          onFlip={handleFlip}
-          onChangeOrientation={handleOrientation}
-          ref={book}
-        >
-          {flipbookChildren}
-        </HTMLFlipBook>
+        {pages !== null && (
+          <HTMLFlipBook
+            {...flipProps}
+            key={mountKey}
+            className={className}
+            width={width}
+            height={height}
+            showCover={true}
+            size="stretch"
+            startPage={startPage}
+            disableFlipByClick={true}
+            showPageCorners={false}
+            onInit={handleInit}
+            onFlip={handleFlip}
+            onChangeOrientation={handleOrientation}
+            ref={book}
+          >
+            {flipbookChildren}
+          </HTMLFlipBook>
+        )}
+
+        {showPoster && <BookLoading />}
       </div>
     </>
   );

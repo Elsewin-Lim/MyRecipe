@@ -5,6 +5,11 @@
 .book-stage {
   position: relative;
   width: 100%;
+  height: 100%;
+}
+
+.book-stage:not(.is-ready) .RecipeBook {
+  visibility: hidden;
 }
 
 .book-page-scaler {
@@ -36,9 +41,9 @@
 }
 
 .book-loading {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 7 / 5;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
 }
 
 .book-loading__cover {
@@ -49,4 +54,11 @@
   height: 100%;
   background-color: #1c1a17;
   object-fit: cover;
+}
+
+@media (orientation: portrait) {
+  .book-loading__cover {
+    left: 0;
+    width: 100%;
+  }
 }

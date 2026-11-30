@@ -23,7 +23,7 @@
       rgba(0, 0, 0, 0.08) 4%,
       rgba(0, 0, 0, 0) 12%
     ),
-    url(/Page.webp);
+    url('../../../assets/Page.webp');
 }
 
 /* 📄 RIGHT-HAND PAGES: Stacks the shadow gradient ON TOP of your Page texture */
@@ -35,7 +35,7 @@
       rgba(0, 0, 0, 0.08) 4%,
       rgba(0, 0, 0, 0) 12%
     ),
-    url(/Page.webp);
+    url('../../../assets/Page.webp');
 }
 
 /* A sharp 1px dark line directly down the very center slit */
