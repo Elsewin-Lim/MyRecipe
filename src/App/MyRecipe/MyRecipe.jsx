@@ -186,9 +186,9 @@ function Home() {
 
   return (
     <div className="landingPage">
+      <SearchBar searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
       <div className="bookArea">
         <Intro />
-        <SearchBar searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
         <div className="book-frame" onClick={handleBookClick}>
           {loading ? (
             <BookLoading />
