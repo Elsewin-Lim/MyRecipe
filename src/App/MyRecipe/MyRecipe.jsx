@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import Intro from '../../components/Intro/Intro';
 import Book from '../../components/Book/Book';
+import BookLoading from '../../components/Book/BookLoading';
 import { DEFAULT_BOOK_PAGE_KEY } from '../../components/Book/bookPageStorage';
 import RecipeEntry from '../../components/Book/Content/RecipeEntry';
 import ConfirmDialog from '../../components/Dialog/ConfirmDialog';
@@ -9,9 +10,9 @@ import SearchBar from '../../components/SearchBar/SearchBar';
 import { ingredientLibrary } from '../../data/recipe';
 import {
   deleteRecipe as deleteRecipeFromDB,
-  getAllRecipes,
   setRecipeFavorite,
 } from '../../data/recipeDatabase';
+import { loadRecipes } from '../../data/loadRecipes';
 import { writeEditingRecipeId } from '../../data/editingSession';
 import { useStore } from '../../context/useStore';
 import { useAddToShoppingList } from '../../hooks/useAddToShoppingList';
@@ -71,7 +72,7 @@ function Home() {
   useEffect(() => {
     let active = true;
 
-    getAllRecipes()
+    loadRecipes()
       .then((storedRecipes) => {
         if (active) setRecipes(storedRecipes);
       })
@@ -232,23 +233,30 @@ function Home() {
       <div className="bookArea">
         <Intro />
         <SearchBar searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
-        <div onClick={handleBookClick}>
-          <Book contentKey={bookContentKey} storageKey={DEFAULT_BOOK_PAGE_KEY}>
-            {showStatus ? (
-              <article className="recipe-entry first">
-                <p className="recipe-book-status">{statusMessage}</p>
-              </article>
-            ) : (
-              filteredRecipes.map((recipe, index) => (
-                <RecipeEntry
-                  key={recipe.id}
-                  recipe={recipe}
-                  index={index}
-                  ingredientById={ingredientById}
-                />
-              ))
-            )}
-          </Book>
+        <div className="book-frame" onClick={handleBookClick}>
+          {loading ? (
+            <BookLoading />
+          ) : (
+            <Book
+              contentKey={bookContentKey}
+              storageKey={DEFAULT_BOOK_PAGE_KEY}
+            >
+              {showStatus ? (
+                <article className="recipe-entry first">
+                  <p className="recipe-book-status">{statusMessage}</p>
+                </article>
+              ) : (
+                filteredRecipes.map((recipe, index) => (
+                  <RecipeEntry
+                    key={recipe.id}
+                    recipe={recipe}
+                    index={index}
+                    ingredientById={ingredientById}
+                  />
+                ))
+              )}
+            </Book>
+          )}
         </div>
       </div>
 

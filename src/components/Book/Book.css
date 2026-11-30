@@ -30,6 +30,23 @@
   left: 0;
   width: 100%;
   height: 100%;
+  background-color: #1c1a17;
   object-fit: cover;
   z-index: -1;
+}
+
+.book-loading {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 7 / 5;
+}
+
+.book-loading__cover {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  background-color: #1c1a17;
+  object-fit: cover;
 }

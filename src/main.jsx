@@ -7,14 +7,16 @@ import { seedSampleRecipes } from './utils/seedSampleRecipes';
 const container = document.getElementById('root');
 
 async function bootstrap() {
+  createRoot(container).render(
+    <StrictMode>
+      <App />
+    </StrictMode>
+  );
+
   try {
     await seedSampleRecipes();
-  } finally {
-    createRoot(container).render(
-      <StrictMode>
-        <App />
-      </StrictMode>
-    );
+  } catch (error) {
+    console.error('Failed to seed sample recipes:', error);
   }
 }
 

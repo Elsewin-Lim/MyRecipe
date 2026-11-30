@@ -16,6 +16,8 @@ const FrontCover = React.forwardRef((props, ref) => {
       <video
         className="Cover"
         src={`${import.meta.env.BASE_URL}Cover.mp4`}
+        poster={`${import.meta.env.BASE_URL}CoverPoster.webp`}
+        preload="auto"
         autoPlay
         loop
         muted

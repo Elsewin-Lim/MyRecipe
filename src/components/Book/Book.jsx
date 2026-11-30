@@ -6,6 +6,7 @@ import BackCover from './Covers/BackCover';
 import { useCallback, useEffect, useId, useMemo, useRef } from 'react';
 import { useStore } from '../../context/useStore';
 import BookPage from './Pagination/BookPage';
+import BookPagePlaceholder from './Pagination/BookPagePlaceholder';
 import { useBookPagination } from './useBookPagination';
 import {
   DEFAULT_BOOK_PAGE_KEY,
@@ -16,8 +17,6 @@ import {
 
 const BASE_WIDTH = 350;
 const BASE_HEIGHT = 500;
-const PLACEHOLDER_PAGE =
-  '<div class="book-page-content" style="box-sizing:border-box;height:100%;overflow:hidden;padding:16px"><div class="book-content">Laying out the recipe book…</div></div>';
 
 function Book({
   children,
@@ -138,7 +137,7 @@ function Book({
   const flipbookChildren = useMemo(() => {
     const body =
       pages === null
-        ? [<BookPage key="placeholder" index={0} html={PLACEHOLDER_PAGE} />]
+        ? [<BookPagePlaceholder key="placeholder" index={0} />]
         : pages.map((html, index) => (
             <BookPage key={`page-${index}`} index={index} html={html} />
           ));

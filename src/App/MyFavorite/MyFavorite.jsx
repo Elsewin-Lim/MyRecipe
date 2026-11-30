@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useStore } from '../../context/useStore';
-import { getAllRecipes, setRecipeFavorite } from '../../data/recipeDatabase';
+import { setRecipeFavorite } from '../../data/recipeDatabase';
+import { loadRecipes } from '../../data/loadRecipes';
 import RecipeLibraryCard from '../../components/RecipeLibraryCard/RecipeLibraryCard';
 import { useAddToShoppingList } from '../../hooks/useAddToShoppingList';
 import './MyFavorite.css';
@@ -14,7 +15,7 @@ function MyFavorite() {
   useEffect(() => {
     let active = true;
 
-    getAllRecipes()
+    loadRecipes()
       .then((storedRecipes) => {
         if (active) setRecipes(storedRecipes);
       })
