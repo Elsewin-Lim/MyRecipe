@@ -1,10 +1,11 @@
 import heroImage from '../../assets/hero.png';
+import pageTexture from '../../assets/Page.webp';
 
 export const BOOK_TEST_VERSION = 'v5';
 
 export const TEST_IMAGES = {
   hero: heroImage,
-  page: `${import.meta.env.BASE_URL}Page.webp`,
+  page: pageTexture,
   icon: `${import.meta.env.BASE_URL}favicon-512.png`,
 };
 
