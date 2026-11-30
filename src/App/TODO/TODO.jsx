@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { loadRecipes } from '../../data/loadRecipes';
 import {
   clearCookingSession,
   getCookingSession,
@@ -11,6 +10,7 @@ import {
   instructionText,
   splitSeconds,
 } from '../../data/recipeModel';
+import { useRecipes } from '../../context/recipesContext';
 import { useStore } from '../../context/useStore';
 import { useTimer } from '../../context/timerContext';
 import './TODO.css';
@@ -291,27 +291,7 @@ function CookingGuide({ recipe, initialStepIndex = 0 }) {
 export default function TODO() {
   const [session] = useState(() => getCookingSession());
   const recipeId = session?.recipeId ?? null;
-  const [recipes, setRecipes] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let active = true;
-
-    loadRecipes()
-      .then((storedRecipes) => {
-        if (active) setRecipes(storedRecipes);
-      })
-      .catch((error) => {
-        console.error('Error loading recipes:', error);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
+  const { recipes, loading } = useRecipes();
 
   if (loading) {
     return (

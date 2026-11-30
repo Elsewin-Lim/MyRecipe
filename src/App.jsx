@@ -1,5 +1,6 @@
 import { BrowserRouter } from 'react-router';
-import { RecipeProvider } from './context/RecipeProvider';
+import { RecipesProvider } from './context/RecipesProvider';
+import { ShoppingListProvider } from './context/ShoppingListProvider';
 import { AppProvider } from './context/StoreContext';
 import { TimerProvider } from './context/TimerProvider';
 import AppRoutes from './router/AppRouter';
@@ -11,16 +12,18 @@ function App() {
   return (
     <AppProvider>
       <TimerProvider>
-        <RecipeProvider>
-          <BrowserRouter>
-            <Nav />
-            <main>
-              <Suspense fallback={<Loading />}>
-                <AppRoutes />
-              </Suspense>
-            </main>
-          </BrowserRouter>
-        </RecipeProvider>
+        <RecipesProvider>
+          <ShoppingListProvider>
+            <BrowserRouter>
+              <Nav />
+              <main>
+                <Suspense fallback={<Loading />}>
+                  <AppRoutes />
+                </Suspense>
+              </main>
+            </BrowserRouter>
+          </ShoppingListProvider>
+        </RecipesProvider>
       </TimerProvider>
     </AppProvider>
   );
