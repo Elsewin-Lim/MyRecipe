@@ -1,8 +1,9 @@
+import { lazy } from 'react';
 import { Navigate } from 'react-router';
 import { navLinks } from '../config/nav';
 import { reorderBy } from '../utils/reorderBy';
 
-const pages = import.meta.glob('../App/**/*.jsx', { eager: true });
+const pages = import.meta.glob('../App/**/*.jsx');
 
 export const routeList = Object.keys(pages)
   .map((filePath) => {
@@ -18,7 +19,7 @@ export const routeList = Object.keys(pages)
       segments.pop();
     }
 
-    const Component = pages[filePath].default;
+    const Component = lazy(pages[filePath]);
 
     return {
       path: '/' + segments.join('/'),
