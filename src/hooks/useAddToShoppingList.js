@@ -1,9 +1,9 @@
 import { toShoppingIngredients } from '../data/shoppingList';
-import { useRecipe } from '../context/recipeContext';
+import { useShoppingList } from '../context/shoppingListContext';
 import { useStore } from '../context/useStore';
 
 export function useAddToShoppingList() {
-  const { addIngredients } = useRecipe();
+  const { addIngredients } = useShoppingList();
   const { showToast } = useStore();
 
   return (recipe) => {

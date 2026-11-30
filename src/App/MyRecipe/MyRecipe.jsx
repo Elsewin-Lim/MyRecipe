@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import Intro from '../../components/Intro/Intro';
 import Book from '../../components/Book/Book';
@@ -8,12 +8,8 @@ import RecipeEntry from '../../components/Book/Content/RecipeEntry';
 import ConfirmDialog from '../../components/Dialog/ConfirmDialog';
 import SearchBar from '../../components/SearchBar/SearchBar';
 import { ingredientLibrary } from '../../data/recipe';
-import {
-  deleteRecipe as deleteRecipeFromDB,
-  setRecipeFavorite,
-} from '../../data/recipeDatabase';
-import { loadRecipes } from '../../data/loadRecipes';
 import { writeEditingRecipeId } from '../../data/editingSession';
+import { useRecipes } from '../../context/recipesContext';
 import { useStore } from '../../context/useStore';
 import { useAddToShoppingList } from '../../hooks/useAddToShoppingList';
 import { useStartCooking } from '../../hooks/useStartCooking';
@@ -60,39 +56,13 @@ function applyFavoriteState(button, isFavorite) {
 }
 
 function Home() {
-  const [recipes, setRecipes] = useState([]);
+  const { recipes, loading, toggleFavorite, deleteRecipe } = useRecipes();
   const [searchTerm, setSearchTerm] = useState('');
-  const [loading, setLoading] = useState(true);
   const [pendingDelete, setPendingDelete] = useState(null);
   const navigate = useNavigate();
   const addRecipeToShoppingList = useAddToShoppingList();
   const startCooking = useStartCooking();
   const { showToast } = useStore();
-
-  useEffect(() => {
-    let active = true;
-
-    loadRecipes()
-      .then((storedRecipes) => {
-        if (active) setRecipes(storedRecipes);
-      })
-      .catch((error) => {
-        console.error('Error loading recipes:', error);
-        if (active) {
-          showToast('Could not load recipes', {
-            id: 'recipes-load-error',
-            type: 'error',
-          });
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [showToast]);
 
   const normalizedSearch = searchTerm.trim().toLowerCase();
 
@@ -173,11 +143,6 @@ function Home() {
     const nextFavorite = !recipe.favorite;
     const title = recipe.title ?? recipe.name ?? 'Recipe';
 
-    setRecipes((previous) =>
-      previous.map((item) =>
-        String(item.id) === id ? { ...item, favorite: nextFavorite } : item
-      )
-    );
     applyFavoriteState(button, nextFavorite);
     showToast(
       nextFavorite
@@ -186,15 +151,9 @@ function Home() {
       { id: 'recipe-favorite', type: 'success' }
     );
 
-    try {
-      await setRecipeFavorite(recipe.id, nextFavorite);
-    } catch (error) {
-      console.error('Error updating favorite:', error);
-      setRecipes((previous) =>
-        previous.map((item) =>
-          String(item.id) === id ? { ...item, favorite: !nextFavorite } : item
-        )
-      );
+    const saved = await toggleFavorite(recipe.id);
+
+    if (!saved) {
       applyFavoriteState(button, !nextFavorite);
       showToast('Could not update favorite', {
         id: 'recipe-favorite-error',
@@ -209,18 +168,15 @@ function Home() {
     const id = pendingDelete.id;
     const title = pendingDelete.title ?? pendingDelete.name ?? 'Recipe';
 
-    try {
-      await deleteRecipeFromDB(id);
-      setRecipes((previous) =>
-        previous.filter((item) => String(item.id) !== String(id))
-      );
+    const deleted = await deleteRecipe(id);
+
+    if (deleted) {
       setPendingDelete(null);
       showToast(`"${title}" deleted`, {
         id: 'recipe-delete',
         type: 'success',
       });
-    } catch (error) {
-      console.error('Error deleting recipe:', error);
+    } else {
       showToast('Could not delete recipe', {
         id: 'recipe-delete-error',
         type: 'error',

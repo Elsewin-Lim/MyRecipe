@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ingredientLibrary } from '../data/recipe';
-import { RecipeContext } from './recipeContext';
+import { ShoppingListContext } from './shoppingListContext';
 
-export function RecipeProvider({ children }) {
+export function ShoppingListProvider({ children }) {
   const [shoppingList, setShoppingList] = useState(() => {
     try {
       const savedList = localStorage.getItem('shoppingList');
@@ -103,7 +103,7 @@ export function RecipeProvider({ children }) {
   }
 
   return (
-    <RecipeContext.Provider
+    <ShoppingListContext.Provider
       value={{
         shoppingList,
         addIngredients,
@@ -115,6 +115,6 @@ export function RecipeProvider({ children }) {
       }}
     >
       {children}
-    </RecipeContext.Provider>
+    </ShoppingListContext.Provider>
   );
 }
