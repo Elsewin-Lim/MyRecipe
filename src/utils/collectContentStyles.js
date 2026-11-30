@@ -52,13 +52,14 @@ function getSubjectNodes(selector) {
 }
 
 function isSubjectPossible(nodes, fingerprint) {
+  // Document-level rules (:root, html, body) must never be copied into the
   const firstType = nodes.find((node) => node.type === 'TypeSelector');
-  if (firstType && /^(html|body)$/i.test(firstType.name)) return true;
+  if (firstType && /^(html|body)$/i.test(firstType.name)) return false;
 
   const hasRootPseudo = nodes.some(
     (node) => node.type === 'PseudoClassSelector' && node.name === 'root'
   );
-  if (hasRootPseudo) return true;
+  if (hasRootPseudo) return false;
 
   return nodes.every((node) => {
     if (node.type === 'ClassSelector') {

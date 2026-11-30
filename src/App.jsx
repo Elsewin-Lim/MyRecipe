@@ -14,11 +14,11 @@ function App() {
         <RecipeProvider>
           <BrowserRouter>
             <Nav />
-            <Suspense fallback={<Loading />}>
-              <main>
+            <main>
+              <Suspense fallback={<Loading />}>
                 <AppRoutes />
-              </main>
-            </Suspense>
+              </Suspense>
+            </main>
           </BrowserRouter>
         </RecipeProvider>
       </TimerProvider>
